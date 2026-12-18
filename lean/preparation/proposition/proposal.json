@@ -1,0 +1,119 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $p$ be an odd prime with $p\\equiv 1\\pmod 3$, and let $s,t$ be odd integers with $s\\equiv 1\\pmod 3$ and $4p=s^2+27t^2$, using the cyclotomic class convention below.",
+      "id": "admissible-parameters",
+      "lean_fragment": "  ∀ (p : ℕ) (s t : ℤ) (hPrime : p.Prime),\n    Odd p → p % 3 = 1 → s % 3 = 1 →\n    4 * (p : ℤ) = s ^ 2 + 27 * t ^ 2 → Odd s → Odd t →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The parameters $s$ and $t$ are signed integers. For the ordering $H_k=\\lambda^{k-1}H_1$ with $1\\le k\\le 3$ and $H_0=\\{0\\}$, Lemma 1 uses $M_{ij}=|(H_{i+1}+1)\\cap H_{j+1}|$ for $i,j\\in\\{0,1,2\\}$. Its first row $(A,B,C)$ satisfies $9A=p-8+s$, $18B=2p-4-s-9t$, and $18C=2p-4-s+9t$. Replacing $\\lambda$ by $\\lambda^{-1}$ exchanges $H_2$ and $H_3$, which exchanges $B$ and $C$ and reverses the sign of $t$. The generator $q(x)$ uses only $H_1$.",
+      "id": "signed-cyclotomic-convention",
+      "lean_fragment": "  ∀ (p : ℕ) (s t : ℤ) (hPrime : p.Prime),\n    Odd p → p % 3 = 1 → s % 3 = 1 →\n    4 * (p : ℤ) = s ^ 2 + 27 * t ^ 2 → Odd s → Odd t →\n    cubicDistanceMinimum hPrime.pos = (p + 2) / 3",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $\\lambda$ generate $\\mathbb F_p^\\times$. Set $H_1=\\langle\\lambda^3\\rangle$, the set of nonzero cubes in $\\mathbb F_p$, and use the representatives $0,\\ldots,p-1$ for exponents.",
+      "id": "nonzero-cubes",
+      "lean_fragment": "private def cubicDistanceResidue {p : ℕ} (i : Fin p) : Prop :=\n  ∃ x : Fin p, x.val ≠ 0 ∧ (x.val : ZMod p) ^ 3 = (i.val : ZMod p)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In the ring $R=\\mathbb F_2[x]/(x^p-1)$ put $q(x)=\\sum_{i\\in H_1}x^i$.",
+      "id": "quotient-and-residue-polynomial",
+      "lean_fragment": "private def cubicDistanceResidueVector (p : ℕ) : CubicDistanceVector p :=\n  fun i => if cubicDistanceResidue i then 1 else 0\n\nprivate def cubicDistanceWeight {p : ℕ} (v : CubicDistanceVector p) : ℕ :=\n  (univ.filter fun i => v i ≠ 0).card\n\nprivate noncomputable def cubicDistanceModulus (p : ℕ) : CubicDistanceBinary[X] := X ^ p - 1\n\nprivate abbrev CubicDistanceRing (p : ℕ) := AdjoinRoot (cubicDistanceModulus p)\n\nprivate theorem cubicDistanceModulusMonic {p : ℕ} (hp : 0 < p) :\n    (cubicDistanceModulus p).Monic := by\n  simpa [cubicDistanceModulus] using monic_X_pow_sub_C (1 : CubicDistanceBinary) hp.ne'\n\nprivate noncomputable def cubicDistanceEncode {p : ℕ}\n    (a : CubicDistanceVector p) : CubicDistanceRing p :=\n  AdjoinRoot.mk (cubicDistanceModulus p) (Polynomial.ofFn p a)\n\n-- Read the coefficients of the canonical remainder of degree less than p.\nprivate noncomputable def cubicDistanceDecode {p : ℕ} (hp : 0 < p) :\n    CubicDistanceRing p →ₗ[CubicDistanceBinary] CubicDistanceVector p :=\n  (Polynomial.toFn p).comp (AdjoinRoot.modByMonicHom (cubicDistanceModulusMonic hp))\n\nprivate noncomputable def cubicDistanceResiduePolynomial (p : ℕ) : CubicDistanceRing p :=\n  cubicDistanceEncode (cubicDistanceResidueVector p)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$C_P=\\{(a(x),a(x)q(x))\\mid a(x)\\in R\\}.$$",
+      "id": "systematic-code",
+      "lean_fragment": "private noncomputable def cubicDistanceCodeword {p : ℕ}\n    (a : CubicDistanceRing p) : CubicDistanceRing p × CubicDistanceRing p :=\n  (a, a * cubicDistanceResiduePolynomial p)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "两个分量均按次数小于 $p$ 的代表多项式读取系数。码字的汉明重量等于两块中非零系数的总数。",
+      "id": "coefficient-weight",
+      "lean_fragment": "-- Read the coefficients of the canonical remainder of degree less than p.\nprivate noncomputable def cubicDistanceDecode {p : ℕ} (hp : 0 < p) :\n    CubicDistanceRing p →ₗ[CubicDistanceBinary] CubicDistanceVector p :=\n  (Polynomial.toFn p).comp (AdjoinRoot.modByMonicHom (cubicDistanceModulusMonic hp))\n\nprivate noncomputable def cubicDistanceResiduePolynomial (p : ℕ) : CubicDistanceRing p :=\n  cubicDistanceEncode (cubicDistanceResidueVector p)\n\nprivate noncomputable def cubicDistanceCodeword {p : ℕ}\n    (a : CubicDistanceRing p) : CubicDistanceRing p × CubicDistanceRing p :=\n  (a, a * cubicDistanceResiduePolynomial p)\n\nprivate noncomputable def cubicDistanceWordWeight {p : ℕ} (hp : 0 < p)\n    (w : CubicDistanceRing p × CubicDistanceRing p) : ℕ :=\n  cubicDistanceWeight (cubicDistanceDecode hp w.1) +\n    cubicDistanceWeight (cubicDistanceDecode hp w.2)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Since $C_P$ is linear, its minimum Hamming distance $d(C_P)$ is the least weight of a nonzero word.",
+      "id": "nonzero-minimum",
+      "lean_fragment": "private noncomputable def cubicDistanceMinimum {p : ℕ} (hp : 0 < p) : ℕ :=\n  sInf {n | ∃ a : CubicDistanceRing p, a ≠ 0 ∧\n    cubicDistanceWordWeight hp (cubicDistanceCodeword a) = n}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "是否对满足上述条件的每一组 $p,s,t$ 都有 $d(C_P)=(p+2)/3$？",
+      "id": "universal-distance-equality",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (p : ℕ) (s t : ℤ) (hPrime : p.Prime),\n    Odd p → p % 3 = 1 → s % 3 = 1 →\n    4 * (p : ℤ) = s ^ 2 + 27 * t ^ 2 → Odd s → Odd t →\n    cubicDistanceMinimum hPrime.pos = (p + 2) / 3",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-38fdc9ab35a6c85650b914afaaa9515f3fea2c6d",
+  "reading": {
+    "en": {
+      "contribution": "The target gives the full distance equality for the code defined by nonzero cubes. At the prime thirty-seven, the nonzero weight-twelve word puts the minimum distance below the predicted thirteen.",
+      "credit": "Wanchu Ma, Cuiping Zhang, and Xiaoni Du proposed Conjecture One. The fixed Trureturing formalization gives a counterexample for the prime thirty-seven.",
+      "motivation": "The authors’ computations suggested that the minimum distance attains the upper bound of Theorem Four when both signed parameters are odd.",
+      "statement": "Let $p$ be an odd prime with $p\\equiv 1\\pmod 3$, and let $s,t$ be odd integers with $s\\equiv 1\\pmod 3$ and $4p=s^2+27t^2$, using the cyclotomic class convention below.\n\nLet $\\lambda$ generate $\\mathbb F_p^\\times$. Set $H_1=\\langle\\lambda^3\\rangle$, the set of nonzero cubes in $\\mathbb F_p$, and use the representatives $0,\\ldots,p-1$ for exponents. In the ring $R=\\mathbb F_2[x]/(x^p-1)$ put $q(x)=\\sum_{i\\in H_1}x^i$. The binary systematic double circulant code is\n$$C_P=\\{(a(x),a(x)q(x))\\mid a(x)\\in R\\}.$$\nRead both blocks in the degree-less-than-$p$ coefficient representation. The Hamming weight of a word is the total number of nonzero coefficients in the two blocks. Since $C_P$ is linear, its minimum Hamming distance $d(C_P)$ is the least weight of a nonzero word.\n\nDoes $d(C_P)=(p+2)/3$ hold for every such choice of $p,s,t$?",
+      "title": "Ma–Zhang–Du conjecture on the minimum distance of binary double circulant cubic residue codes"
+    },
+    "zh": {
+      "contribution": "冻结目标用非零立方剩余定义码并验证原猜想的全称距离等式。素数三十七处的非零码字重量为十二，因此最小距离小于猜想预言的十三。",
+      "credit": "Ma、Zhang 和 Du 提出猜想一。Trureturing 的固定形式化证明给出了素数三十七处的反例。",
+      "motivation": "原作者的计算提示，两个带符号参数均为奇数时，二元双循环三次剩余码的最小距离可能达到定理四的上界。",
+      "statement": "设 $p$ 是满足 $p\\equiv 1\\pmod 3$ 的奇素数，并设 $s,t$ 是满足 $s\\equiv 1\\pmod 3$ 和 $4p=s^2+27t^2$ 的奇整数。圆分剩余类采用下列编号约定。\n\n取 $\\mathbb F_p^\\times$ 的生成元 $\\lambda$，令 $H_1=\\langle\\lambda^3\\rangle$，即 $\\mathbb F_p$ 中非零立方的集合。指数取代表元 $0,\\ldots,p-1$。在环 $R=\\mathbb F_2[x]/(x^p-1)$ 中令 $q(x)=\\sum_{i\\in H_1}x^i$。这个二元系统形式的双循环码为\n$$C_P=\\{(a(x),a(x)q(x))\\mid a(x)\\in R\\}.$$\n两个分量均按次数小于 $p$ 的代表多项式读取系数。码字的汉明重量等于两块中非零系数的总数。由于 $C_P$ 是线性码，其最小汉明距离 $d(C_P)$ 等于非零码字的最小重量。\n\n是否对满足上述条件的每一组 $p,s,t$ 都有 $d(C_P)=(p+2)/3$？",
+      "title": "Ma、Zhang 和 Du 关于二元双循环三次剩余码最小距离的猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261218-164827-AD9A-BinaryDoubleCirculantCubicResidueCodeMinimumDistance",
+  "review_scope": {
+    "boundary_cases": "The first admissible prime is 7, zero is outside H₁, and a = 0 produces the excluded zero word. Replacing λ by its inverse preserves H₁ and exchanges the signs of t. Even pairs such as (4,2) for p = 31 fall outside the conjecture.",
+    "correspondence": {
+      "conclusion": "The distance equals (p+2)/3. The natural division used in Lean is exact because p is congruent to one modulo three.",
+      "correspondence": "CubicDistanceRing models the cyclic quotient, cubicDistanceResidue tests the generating exponent set, and cubicDistanceDecode recovers the coefficient vector. Coordinate j of the right block equals the coefficient of xʲ in aq and also equals the jth entry of αA₁.",
+      "definitions": "The nonzero cubes give the monomials of q in the binary quotient by X^p−1. The systematic pair is (a,aq). Remainders of degree less than p give the two support counts, and the infimum of weights over nonzero a is the minimum nonzero weight.",
+      "hypotheses": "For every p, s, and t, the source requires p prime and odd with p ≡ 1 mod 3, normalized signed integers satisfying s ≡ 1 mod 3 and 4p = s² + 27t², and both parameters odd.",
+      "reviewer": "site-review-y27l0eU8LB5LzLYZjtqoalGbicKecvh73qvhrEc-o8c",
+      "scope": "The scope is Conjecture 1, under its full inherited conditions. The final section summarizes the work before the references. Theorem 4(iii) is prior context for the upper bound, and the fixed Trureturing result is a prior solution of the full conjecture.",
+      "source_statement": "ArXiv:2612.19877v1 page 12 Conjecture 1 asks for the equality for odd s and t, carrying over Definition 1 and Lemma 1 on page 3 and the code presentation in equation (6) on page 7. The frozen English and Chinese statements express this same universal question."
+    },
+    "dependencies": "The source correspondence uses the prime-field cube subgroup, Lemma 1's ordered cyclotomic counts, the equivalence with equation (6), monic reduction in the cyclic quotient, and the relation of distance to nonzero weight in a systematic linear code. The fixed upstream result supplies the separate complete refutation.",
+    "domains": "The prime p is natural. The parameters s and t are signed integers. Fin p indexes the field representatives and code coefficients. The two quotient-ring blocks decode to length-p binary vectors, and their Hamming weight is a natural number.",
+    "nonvacuity": "The tuple (7,1,1) satisfies all hypotheses and a = 1 gives the nonzero word (1,x+x⁶). The tuple (37,−11,1) also satisfies all hypotheses and the fixed weight-twelve word bounds the minimum strictly below 13.",
+    "preparer": "site-publication-38fdc9ab35a6c85650b914afaaa9515f3fea2c6d",
+    "reviewer": "site-review-y27l0eU8LB5LzLYZjtqoalGbicKecvh73qvhrEc-o8c",
+    "source_sha256": "2d06a2f87a96738bcd03b54d561467c428a636cb445465fa328f9e9d5eb492c5",
+    "target_digest": "337f633dfd358685b62807dddd69961a2f87058629a2c6204aef8173cbcf46c8"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Wanchu Ma",
+      "Cuiping Zhang",
+      "Xiaoni Du"
+    ],
+    "locator": "arXiv:2612.19877v1, page 12, Conjecture 1. See page 3, Definition 1 and Lemma 1, and page 7, equation (6).",
+    "path": "README.md",
+    "prior_credit": "Trureturing’s fixed Lean refutation constructs a nonzero word of weight twelve at the prime thirty-seven, where the conjectured distance is thirteen. The word certifies an upper bound of twelve on the minimum distance at that prime.",
+    "revision": "38fdc9ab35a6c85650b914afaaa9515f3fea2c6d",
+    "sha256": "2d06a2f87a96738bcd03b54d561467c428a636cb445465fa328f9e9d5eb492c5"
+  },
+  "source_digest": "2d06a2f87a96738bcd03b54d561467c428a636cb445465fa328f9e9d5eb492c5",
+  "sources": {
+    "README.md": {
+      "sha256": "2d06a2f87a96738bcd03b54d561467c428a636cb445465fa328f9e9d5eb492c5"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Algebra.BigOperators.Fin\nimport Mathlib.Algebra.Polynomial.OfFn\nimport Mathlib.Data.Nat.Prime.Defs\nimport Mathlib.Data.ZMod.Basic\nimport Mathlib.RingTheory.AdjoinRoot\nimport Mathlib.Tactic\n\nopen Finset Polynomial\n\nprivate abbrev CubicDistanceBinary := ZMod 2\nprivate abbrev CubicDistanceVector (p : ℕ) := Fin p → CubicDistanceBinary\n\n-- The subgroup generated by the cube of a primitive element is the set of nonzero cubes.\nprivate def cubicDistanceResidue {p : ℕ} (i : Fin p) : Prop :=\n  ∃ x : Fin p, x.val ≠ 0 ∧ (x.val : ZMod p) ^ 3 = (i.val : ZMod p)\n\nprivate instance {p : ℕ} (i : Fin p) : Decidable (cubicDistanceResidue i) :=\n  inferInstanceAs (Decidable (∃ x : Fin p,\n    x.val ≠ 0 ∧ (x.val : ZMod p) ^ 3 = (i.val : ZMod p)))\n\nprivate def cubicDistanceResidueVector (p : ℕ) : CubicDistanceVector p :=\n  fun i => if cubicDistanceResidue i then 1 else 0\n\nprivate def cubicDistanceWeight {p : ℕ} (v : CubicDistanceVector p) : ℕ :=\n  (univ.filter fun i => v i ≠ 0).card\n\nprivate noncomputable def cubicDistanceModulus (p : ℕ) : CubicDistanceBinary[X] := X ^ p - 1\n\nprivate abbrev CubicDistanceRing (p : ℕ) := AdjoinRoot (cubicDistanceModulus p)\n\nprivate theorem cubicDistanceModulusMonic {p : ℕ} (hp : 0 < p) :\n    (cubicDistanceModulus p).Monic := by\n  simpa [cubicDistanceModulus] using monic_X_pow_sub_C (1 : CubicDistanceBinary) hp.ne'\n\nprivate noncomputable def cubicDistanceEncode {p : ℕ}\n    (a : CubicDistanceVector p) : CubicDistanceRing p :=\n  AdjoinRoot.mk (cubicDistanceModulus p) (Polynomial.ofFn p a)\n\n-- Read the coefficients of the canonical remainder of degree less than p.\nprivate noncomputable def cubicDistanceDecode {p : ℕ} (hp : 0 < p) :\n    CubicDistanceRing p →ₗ[CubicDistanceBinary] CubicDistanceVector p :=\n  (Polynomial.toFn p).comp (AdjoinRoot.modByMonicHom (cubicDistanceModulusMonic hp))\n\nprivate noncomputable def cubicDistanceResiduePolynomial (p : ℕ) : CubicDistanceRing p :=\n  cubicDistanceEncode (cubicDistanceResidueVector p)\n\nprivate noncomputable def cubicDistanceCodeword {p : ℕ}\n    (a : CubicDistanceRing p) : CubicDistanceRing p × CubicDistanceRing p :=\n  (a, a * cubicDistanceResiduePolynomial p)\n\nprivate noncomputable def cubicDistanceWordWeight {p : ℕ} (hp : 0 < p)\n    (w : CubicDistanceRing p × CubicDistanceRing p) : ℕ :=\n  cubicDistanceWeight (cubicDistanceDecode hp w.1) +\n    cubicDistanceWeight (cubicDistanceDecode hp w.2)\n\n-- The first block is the message, so nonzero messages give exactly the nonzero words.\nprivate noncomputable def cubicDistanceMinimum {p : ℕ} (hp : 0 < p) : ℕ :=\n  sInf {n | ∃ a : CubicDistanceRing p, a ≠ 0 ∧\n    cubicDistanceWordWeight hp (cubicDistanceCodeword a) = n}\n\n/-- Ma–Zhang–Du, arXiv:2612.19877v1, Conjecture 1. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (p : ℕ) (s t : ℤ) (hPrime : p.Prime),\n    Odd p → p % 3 = 1 → s % 3 = 1 →\n    4 * (p : ℤ) = s ^ 2 + 27 * t ^ 2 → Odd s → Odd t →\n    cubicDistanceMinimum hPrime.pos = (p + 2) / 3\n",
+    "state": "preparing",
+    "target_digest": "337f633dfd358685b62807dddd69961a2f87058629a2c6204aef8173cbcf46c8"
+  },
+  "target_id": "proposition"
+}
