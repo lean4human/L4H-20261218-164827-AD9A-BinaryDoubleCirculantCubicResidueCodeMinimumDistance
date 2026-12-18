@@ -15,9 +15,9 @@
       "state": "preparing",
       "target_digest": "337f633dfd358685b62807dddd69961a2f87058629a2c6204aef8173cbcf46c8",
       "source": {
-        "revision": "69fb0e8173cce629cc10ab3693e3d850dcb45757",
+        "revision": "38fdc9ab35a6c85650b914afaaa9515f3fea2c6d",
         "path": "README.md",
-        "sha256": "b784cead1460c269fde37beed59f5ad2504c8cfa742095e083485e97cbbf6ff6",
+        "sha256": "2d06a2f87a96738bcd03b54d561467c428a636cb445465fa328f9e9d5eb492c5",
         "authors": [
           "Wanchu Ma",
           "Cuiping Zhang",
