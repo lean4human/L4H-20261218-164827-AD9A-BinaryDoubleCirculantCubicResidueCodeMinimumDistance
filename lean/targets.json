@@ -12,20 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "337f633dfd358685b62807dddd69961a2f87058629a2c6204aef8173cbcf46c8",
-      "source": {
-        "revision": "38fdc9ab35a6c85650b914afaaa9515f3fea2c6d",
-        "path": "README.md",
-        "sha256": "2d06a2f87a96738bcd03b54d561467c428a636cb445465fa328f9e9d5eb492c5",
-        "authors": [
-          "Wanchu Ma",
-          "Cuiping Zhang",
-          "Xiaoni Du"
-        ],
-        "locator": "arXiv:2612.19877v1, page 12, Conjecture 1. See page 3, Definition 1 and Lemma 1, and page 7, equation (6).",
-        "prior_credit": "Trureturing’s fixed Lean refutation constructs a nonzero word of weight twelve at the prime thirty-seven, where the conjectured distance is thirteen. The word certifies an upper bound of twelve on the minimum distance at that prime."
-      },
       "reading": {
         "en": {
           "statement": "Let $p$ be an odd prime with $p\\equiv 1\\pmod 3$, and let $s,t$ be odd integers with $s\\equiv 1\\pmod 3$ and $4p=s^2+27t^2$, using the cyclotomic class convention below.\n\nLet $\\lambda$ generate $\\mathbb F_p^\\times$. Set $H_1=\\langle\\lambda^3\\rangle$, the set of nonzero cubes in $\\mathbb F_p$, and use the representatives $0,\\ldots,p-1$ for exponents. In the ring $R=\\mathbb F_2[x]/(x^p-1)$ put $q(x)=\\sum_{i\\in H_1}x^i$. The binary systematic double circulant code is\n$$C_P=\\{(a(x),a(x)q(x))\\mid a(x)\\in R\\}.$$\nRead both blocks in the degree-less-than-$p$ coefficient representation. The Hamming weight of a word is the total number of nonzero coefficients in the two blocks. Since $C_P$ is linear, its minimum Hamming distance $d(C_P)$ is the least weight of a nonzero word.\n\nDoes $d(C_P)=(p+2)/3$ hold for every such choice of $p,s,t$?",
@@ -37,7 +23,45 @@
           "title": "Ma、Zhang 和 Du 关于二元双循环三次剩余码最小距离的猜想",
           "value": "形式化命题明确了生成二元码的剩余类，以及猜想所涵盖的带符号参数。找到一个重量足够小的码字，就能否证这个全称等式。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "The first admissible prime is 7, zero is outside H₁, and a = 0 produces the excluded zero word. Replacing λ by its inverse preserves H₁ and exchanges the signs of t. Even pairs such as (4,2) for p = 31 fall outside the conjecture.",
+        "correspondence": {
+          "conclusion": "The distance equals (p+2)/3. The natural division used in Lean is exact because p is congruent to one modulo three.",
+          "correspondence": "CubicDistanceRing models the cyclic quotient, cubicDistanceResidue tests the generating exponent set, and cubicDistanceDecode recovers the coefficient vector. Coordinate j of the right block equals the coefficient of xʲ in aq and also equals the jth entry of αA₁.",
+          "definitions": "The nonzero cubes give the monomials of q in the binary quotient by X^p−1. The systematic pair is (a,aq). Remainders of degree less than p give the two support counts, and the infimum of weights over nonzero a is the minimum nonzero weight.",
+          "hypotheses": "For every p, s, and t, the source requires p prime and odd with p ≡ 1 mod 3, normalized signed integers satisfying s ≡ 1 mod 3 and 4p = s² + 27t², and both parameters odd.",
+          "reviewer": "site-review-y27l0eU8LB5LzLYZjtqoalGbicKecvh73qvhrEc-o8c",
+          "scope": "The scope is Conjecture 1, under its full inherited conditions. The final section summarizes the work before the references. Theorem 4(iii) is prior context for the upper bound, and the fixed Trureturing result is a prior solution of the full conjecture.",
+          "source_statement": "ArXiv:2612.19877v1 page 12 Conjecture 1 asks for the equality for odd s and t, carrying over Definition 1 and Lemma 1 on page 3 and the code presentation in equation (6) on page 7. The frozen English and Chinese statements express this same universal question."
+        },
+        "dependencies": "The source correspondence uses the prime-field cube subgroup, Lemma 1's ordered cyclotomic counts, the equivalence with equation (6), monic reduction in the cyclic quotient, and the relation of distance to nonzero weight in a systematic linear code. The fixed upstream result supplies the separate complete refutation.",
+        "domains": "The prime p is natural. The parameters s and t are signed integers. Fin p indexes the field representatives and code coefficients. The two quotient-ring blocks decode to length-p binary vectors, and their Hamming weight is a natural number.",
+        "evidence": {
+          "audit_sha256": "4592f12a26512ed2b3a73953fc48d74abbb46cffe38d6a11606e412f31522385",
+          "owner_pull_request": 1,
+          "proposal_sha256": "e9568fa47eaec5604fcb01e15dddb2fd2065b815927892a64f3ac5b904a218d4"
+        },
+        "nonvacuity": "The tuple (7,1,1) satisfies all hypotheses and a = 1 gives the nonzero word (1,x+x⁶). The tuple (37,−11,1) also satisfies all hypotheses and the fixed weight-twelve word bounds the minimum strictly below 13.",
+        "preparer": "site-publication-38fdc9ab35a6c85650b914afaaa9515f3fea2c6d",
+        "reviewer": "site-review-y27l0eU8LB5LzLYZjtqoalGbicKecvh73qvhrEc-o8c",
+        "source_sha256": "2d06a2f87a96738bcd03b54d561467c428a636cb445465fa328f9e9d5eb492c5",
+        "target_digest": "337f633dfd358685b62807dddd69961a2f87058629a2c6204aef8173cbcf46c8"
+      },
+      "source": {
+        "authors": [
+          "Wanchu Ma",
+          "Cuiping Zhang",
+          "Xiaoni Du"
+        ],
+        "locator": "arXiv:2612.19877v1, page 12, Conjecture 1. See page 3, Definition 1 and Lemma 1, and page 7, equation (6).",
+        "path": "README.md",
+        "prior_credit": "Trureturing’s fixed Lean refutation constructs a nonzero word of weight twelve at the prime thirty-seven, where the conjectured distance is thirteen. The word certifies an upper bound of twelve on the minimum distance at that prime.",
+        "revision": "38fdc9ab35a6c85650b914afaaa9515f3fea2c6d",
+        "sha256": "2d06a2f87a96738bcd03b54d561467c428a636cb445465fa328f9e9d5eb492c5"
+      },
+      "state": "ready",
+      "target_digest": "337f633dfd358685b62807dddd69961a2f87058629a2c6204aef8173cbcf46c8"
     }
   }
 }
